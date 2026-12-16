@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talabalar baholash tizimi</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; background: #eef2f7; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+.card { background: #fff; width: 100%; max-width: 440px; padding: 28px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.1); }
+h1 { font-size: 22px; margin-bottom: 18px; color: #1e293b; text-align: center; }
+label { display: block; font-size: 14px; color: #475569; margin: 12px 0 6px; }
+input, select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+input:focus, select:focus { outline: none; border-color: #2563eb; }
+button { width: 100%; margin-top: 18px; padding: 12px; background: #2563eb; color: #fff; border: 0; border-radius: 8px; font-size: 16px; cursor: pointer; }
+button:hover { background: #1d4ed8; }
+#natija { margin-top: 18px; padding: 14px; background: #f1f5f9; border-radius: 8px; color: #0f172a; min-height: 48px; line-height: 1.6; }
+.xato { color: #dc2626; font-weight: 600; }
+.ok { color: #16a34a; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 6px 4px; border-bottom: 1px solid #e2e8f0; }
+
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Talabalar baholash tizimi</h1>
+    <label for="ism">Talaba ismi</label>
+    <input type="text" id="ism" placeholder="Masalan: Abdusalom">
+    <label for="ballar">Fanlardan olingan ballar (vergul bilan, 0–100)</label>
+    <input type="text" id="ballar" placeholder="Masalan: 85, 90, 72, 65">
+    <button id="hisobla">O'rtacha ballni hisoblash</button>
+    <div id="natija"></div>
+  </div>
+  <script>
+function ortachaBall(ballar) {
+  let yigindi = 0;
+  for (let i = 0; i < ballar.length; i++) {
+    yigindi += ballar[i];
+  }
+  return yigindi / ballar.length;
+}
+
+function bahoniAniqla(ortacha) {
+  if (ortacha >= 90) {
+    return "5 (A'lo)";
+  } else if (ortacha >= 70) {
+    return "4 (Yaxshi)";
+  } else if (ortacha >= 60) {
+    return "3 (Qoniqarli)";
+  } else {
+    return "2 (Qoniqarsiz)";
+  }
+}
+
+document.getElementById("hisobla").addEventListener("click", function () {
+  const ism = document.getElementById("ism").value.trim();
+  const matn = document.getElementById("ballar").value.trim();
+  const natija = document.getElementById("natija");
+
+  if (ism === "" || matn === "") {
+    natija.innerHTML = '<span class="xato">Ism va ballarni kiriting!</span>';
+    return;
+  }
+
+  const ballar = matn.split(/[,\s]+/).filter(x => x !== "").map(Number);
+  const notogri = ballar.some(b => isNaN(b) || b < 0 || b > 100);
+  if (notogri || ballar.length === 0) {
+    natija.innerHTML = '<span class="xato">Ballar 0 dan 100 gacha bo\'lgan sonlar bo\'lishi kerak!</span>';
+    return;
+  }
+
+  const ortacha = ortachaBall(ballar);
+  const baho = bahoniAniqla(ortacha);
+
+  natija.innerHTML =
+    "Talaba: <b>" + ism + "</b><br>" +
+    "Fanlar soni: " + ballar.length + "<br>" +
+    "O'rtacha ball: <b>" + ortacha.toFixed(2) + "</b><br>" +
+    "Baho: <b class='ok'>" + baho + "</b>";
+});
+
+  </script>
+</body>
+</html>
